@@ -10,6 +10,8 @@ public class PlayerController : MonoBehaviour
     public float PlayerSpeed;
     public float LaneChangeDuration = 0.15f;
     public float JumpHeight = 2f;
+    public Vector3 StartPosition { get; private set; }
+    public Quaternion StartRotation { get; private set; }
     
     [SerializeField] private float fallbackLaneWidth = 10f;
     [SerializeField] private float fallbackJumpDuration = 0.5f;
@@ -24,6 +26,8 @@ public class PlayerController : MonoBehaviour
 
     void Awake()
     {
+        StartPosition = transform.position;
+        StartRotation = transform.rotation;
         LevelTools = FindAnyObjectByType<LevelTools>();
 
         if (InputHandler == null)

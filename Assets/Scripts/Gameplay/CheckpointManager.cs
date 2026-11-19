@@ -21,17 +21,20 @@ public class CheckpointManager : MonoBehaviour
     {
         if (!useChartSpawns) return;
         LevelTools level = FindAnyObjectByType<LevelTools>();
+        List<NoteData> notes = rhythm.GetComponent<ChartLoader>().LoadChart();
+        float speed = level.GetRequiredSpeed();
         Vector3 origin = player.transform.position;
         int lane = 1;
         float width = level.LaneSegmentPrefab.transform.localScale.x;
-        foreach (NoteData note in rhythm.GetComponent<ChartLoader>().LoadChart())
+
+        foreach (NoteData note in notes)
         {
             if (note.IsCheckpoint)
             {
                 var spawn = new GameObject("Chart Checkpoint " + note.Id).transform;
                 spawn.SetParent(transform, false);
-                spawn.SetPositionAndRotation(origin + player.transform.forward * (float)(note.Time * player.PlayerSpeed)
-                    + player.transform.right * ((lane - 1) * width), player.transform.rotation);
+                spawn.SetPositionAndRotation(origin + player.transform.forward * (float)(note.Time * speed)
+                                                    + player.transform.right * ((lane - 1) * width), player.transform.rotation);
                 chartSpawns[note.Id] = (spawn, lane);
             }
             else if (!note.IsTurn && (note.Input == InputType.Left || note.Input == InputType.Right))

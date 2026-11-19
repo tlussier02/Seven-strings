@@ -29,6 +29,8 @@ public class LevelTools : MonoBehaviour
     private float SegmentSize => LaneWidth;
     private double SecondsPerStep => 60.0 / ChartLoader.Bpm / SegmentsPerBeat;
     private float RequiredSpeed => (float)(SegmentSize / SecondsPerStep);
+    private Vector3 OriginPosition => Application.isPlaying ? Player.StartPosition : Player.transform.position;
+    private Quaternion OriginRotation => Application.isPlaying ? Player.StartRotation : Player.transform.rotation;
 
     private struct RollObstacle
     {
@@ -60,12 +62,15 @@ public class LevelTools : MonoBehaviour
     public void PlaceBeats()
     {
         ClearChildren(BeatParent);
+        List<NoteData> notes = ChartLoader.LoadChart();
+        SyncPlayerSpeed();
+        
         Vector3 start = Player.transform.position;
         Vector3 forward = Player.transform.forward;
         Vector3 right = Player.transform.right;
         float laneWidth = LaneSegmentPrefab.transform.localScale.x;
 
-        foreach (NoteData note in ChartLoader.LoadChart())
+        foreach (NoteData note in notes)
         {
             if (note.IsCheckpoint) continue;
             float length = (float)((note.EndTime - note.Time) * Player.PlayerSpeed);
@@ -350,11 +355,10 @@ public class LevelTools : MonoBehaviour
     
     private Vector3 TrackPosition(float distance, int lane)
     {
-        float laneWidth = LaneSegmentPrefab.transform.localScale.x;
-        return Player.transform.position
-             + Player.transform.forward * distance
-             + Player.transform.right * ((lane - 1) * laneWidth)
-             + LaneOffset;
+        return OriginPosition
+               + OriginRotation * Vector3.forward * distance
+               + OriginRotation * Vector3.right * ((lane - 1) * LaneWidth)
+               + LaneOffset;
     }
 
     private static void ClearChildren(Transform parent)
