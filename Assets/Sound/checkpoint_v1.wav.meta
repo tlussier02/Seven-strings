@@ -1,9 +1,5 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/Sound/input-hold_v3.wav.meta
-guid: 4d7d4535856c14f7998ac13c8da32761
-========
-guid: dbaca6f24add341d4a27c7c6005649e0
->>>>>>>> 0e67dbf (working product of playtest level with roll, lane-cahnge, and chording ad-libs):Assets/Sound/input-hold_v1.wav.meta
+guid: 17c5f4eae41ae46838dac004d302a24e
 AudioImporter:
   externalObjects: {}
   serializedVersion: 8
