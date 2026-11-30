@@ -9,10 +9,52 @@
 			"laneCount": 3,
 			"notes": [
 				{
+					"uuid": "52b06610-dcb3-45e3-b122-038f92d2da9c",
+					"songPos": 500,
+					"beat": 1,
+					"lane": 2
+				},
+				{
+					"uuid": "beda8dd5-1eb0-4552-9a64-a77da425c53b",
+					"songPos": 1000,
+					"beat": 2,
+					"lane": 2
+				},
+				{
+					"uuid": "47f17656-1f7f-49e1-acf4-1d832f5994bf",
+					"songPos": 1500,
+					"beat": 3,
+					"lane": 2
+				},
+				{
 					"uuid": "8398aebf-c56f-4316-86f3-44043fd828b7",
 					"songPos": 2000,
 					"beat": 4,
 					"lane": 2
+				},
+				{
+					"uuid": "0d4af8f4-bbfe-4b91-9cd6-c7aafaa86285",
+					"songPos": 2500,
+					"beat": 5,
+					"lane": 1
+				},
+				{
+					"uuid": "2a439f41-38e4-454a-928f-df16fecdcd60",
+					"songPos": 2500,
+					"beat": 5,
+					"lane": 3
+				},
+				{
+					"uuid": "dd97b32b-28fc-4d24-8e81-188e518ffe74",
+					"songPos": 2625,
+					"beat": 5.25,
+					"lane": 3
+				},
+				{
+					"uuid": "61a31ba7-7c16-46e9-be7d-c72c3198a4b8",
+					"songPos": 2625,
+					"beat": 5.25,
+					"lane": 1
 				},
 				{
 					"uuid": "775079f3-ddb7-4df1-ac17-69c69d2e5fcb",
@@ -1086,6 +1128,16 @@
 					"uuid": "58c30053-0311-4021-89b2-2d066c108c33",
 					"startNote": "83fe1c73-2b53-4ddb-95e6-c42da0363026",
 					"endNote": "1be9a1b8-b3ef-469d-8f76-295fffbb1db7"
+				},
+				{
+					"uuid": "b4a1f284-12cf-4236-bf60-19f525cbcd98",
+					"startNote": "0d4af8f4-bbfe-4b91-9cd6-c7aafaa86285",
+					"endNote": "2a439f41-38e4-454a-928f-df16fecdcd60"
+				},
+				{
+					"uuid": "9f8ad0af-bba4-4bd4-a3ab-d393700f52f0",
+					"startNote": "dd97b32b-28fc-4d24-8e81-188e518ffe74",
+					"endNote": "61a31ba7-7c16-46e9-be7d-c72c3198a4b8"
 				}
 			]
 		}
