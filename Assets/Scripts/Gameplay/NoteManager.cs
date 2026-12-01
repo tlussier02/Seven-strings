@@ -108,7 +108,7 @@ public class NoteManager : MonoBehaviour
                     if (receptor < active.Note.Time)
                         continue;
                     // execute turn on beat
-                    
+                    PlayerController.Turn(active.Note.Input);
                     
                     ActiveNotes.RemoveAt(i);
                 }
