@@ -102,7 +102,6 @@ public class LevelTools : MonoBehaviour
     private void SyncPlayerSpeed()
     {
         Player.PlayerSpeed = RequiredSpeed;
-        Debug.Log($"Player speed set to {RequiredSpeed:F2}");
     }
 
     private class TrackLayout
