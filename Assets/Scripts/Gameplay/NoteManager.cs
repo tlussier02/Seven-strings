@@ -93,6 +93,7 @@ public class NoteManager : MonoBehaviour
             // turn
             if (active.Note.IsTurn)
             {
+                Debug.Log("Turn is active");
                 // if pressed
                 if (active.Pressed)
                 {
