@@ -134,6 +134,7 @@ public class PlayerController : MonoBehaviour
         TargetYaw += 90f * direction;
         TurnTween?.Kill();
         TurnTween = transform.DORotate(new Vector3(0f, TargetYaw, 0f), TurnDuration).SetEase(Ease.OutQuad);
+        CurrentLane = 1;
     }
 
     private void Jump()
