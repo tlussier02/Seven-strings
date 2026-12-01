@@ -6,6 +6,7 @@ public class NoteManager : MonoBehaviour
 {
     public ReceptorClock ReceptorClock { get; set; }
     public InputJudge InputJudge { get; set; }
+    public PlayerController PlayerController;
     public float ActivationWindow = 0.4f;
     public event Action<NoteData, InputType, InputJudge.Judgement> OnJudgement;
     // Hold sustain: started when a hold note is hit (any judgement except Miss),
@@ -85,10 +86,37 @@ public class NoteManager : MonoBehaviour
                 if (receptor >= Sustains[i].EndTime)
                     EndSustain(i);
 
-        // expired note
         for (int i = ActiveNotes.Count - 1; i >= 0; i--)
         {
             ActiveNote active = ActiveNotes[i];
+            
+            // turn
+            if (active.Note.IsTurn)
+            {
+                // if pressed
+                if (active.Pressed)
+                {
+                    // outside input timing window
+                    if (InputJudge.Evaluate(receptor, active.Note.Time) == InputJudge.Judgement.Miss)
+                    {
+                        // execute turn
+                        PlayerController.Turn(active.Note.Input);
+                        continue;
+                    } 
+                    
+                    // inside timing window
+                    if (receptor < active.Note.Time)
+                        continue;
+                    // execute turn on beat
+                    
+                    
+                    ActiveNotes.RemoveAt(i);
+                }
+                
+                
+            }
+            
+            // expired note
             double expireAt = (active.Note.IsHold && active.Pressed ? active.Note.EndTime : active.Note.Time)
                               + NoteWindows[active.Note.Id].late;            
             if (receptor < expireAt)

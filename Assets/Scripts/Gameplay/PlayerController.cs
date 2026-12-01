@@ -10,6 +10,7 @@ public class PlayerController : MonoBehaviour
     public float PlayerSpeed;
     public float LaneChangeDuration = 0.15f;
     public float JumpHeight = 2f;
+    public float TurnDuration = 0.15f;
     public Vector3 StartPosition { get; private set; }
     public Quaternion StartRotation { get; private set; }
     
@@ -19,9 +20,11 @@ public class PlayerController : MonoBehaviour
     private float LaneWidth;
     private float CenterX;
     private float GroundY;
+    private float TargetYaw;
     private Transform LaneSegment;
     private Tween LaneTween;
     private Tween JumpTween;
+    private Tween TurnTween;
     private InputHandler subscribedInput;
 
     void Awake()
@@ -52,6 +55,7 @@ public class PlayerController : MonoBehaviour
             : fallbackLaneWidth;
 
         GroundY = transform.position.y;
+        TargetYaw = transform.eulerAngles.y;
     }
 
     void Update()
@@ -122,6 +126,14 @@ public class PlayerController : MonoBehaviour
             body.angularVelocity = Vector3.zero;
         }
         Physics.SyncTransforms();
+    }
+    
+    public void Turn(InputType input)
+    {
+        int direction = (input == InputType.Right) ? 1 : -1;
+        TargetYaw += 90f * direction;
+        TurnTween?.Kill();
+        TurnTween = transform.DORotate(new Vector3(0f, TargetYaw, 0f), TurnDuration).SetEase(Ease.OutQuad);
     }
 
     private void Jump()
