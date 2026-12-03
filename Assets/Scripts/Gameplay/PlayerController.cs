@@ -19,7 +19,7 @@ public class PlayerController : MonoBehaviour
     private TrackPath TrackPath;
     [SerializeField] private float fallbackLaneWidth = 10f;
     [SerializeField] private float fallbackJumpDuration = 0.5f;
-    private int CurrentLane = 1;
+    private int CurrentLane = 2;
     private float LaneWidth;
     private float lateralOffset;
     private float GroundY;
@@ -86,7 +86,7 @@ public class PlayerController : MonoBehaviour
             Vector3 pathPosition = TrackPath.GetPosition(now);
             Vector3 heading = TrackPath.GetHeading(now);
             Vector3 right = Vector3.Cross(Vector3.up, heading).normalized;
-            Vector3 trackPosition = pathPosition + right * lateralOffset;
+            Vector3 trackPosition = pathPosition + right * lateralOffset + (LevelTools != null ? LevelTools.LaneOffset : Vector3.zero);
             transform.position = new Vector3(trackPosition.x, transform.position.y, trackPosition.z);
         }
     }
@@ -178,7 +178,7 @@ public class PlayerController : MonoBehaviour
         LaneTween?.Kill();
         JumpTween?.Kill();
         CurrentLane = lane;
-        lateralOffset = (lane - 1) * LaneWidth;
+        lateralOffset = (lane - 2) * LaneWidth;
         GroundY = spawn.position.y;
         int turnIndex = Turns.FindIndex(t => t.time > time);
         NextTurn = turnIndex >= 0 ? turnIndex : Turns.Count;
@@ -191,7 +191,8 @@ public class PlayerController : MonoBehaviour
             body.rotation = spawn.rotation;
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
-            body.isKinematic = true;
+            body.isKinematic = false;
+            body.useGravity = true;
         }
         Physics.SyncTransforms();
     }
@@ -212,8 +213,8 @@ public class PlayerController : MonoBehaviour
         TurnTween?.Kill();
         TurnTween = transform.DORotateQuaternion(Quaternion.LookRotation(TrackPath.GetHeading(now)), TurnDuration).SetEase(Ease.OutQuad);
         LaneTween?.Kill();
+        CurrentLane = 2;
         lateralOffset = 0f;
-        CurrentLane = 1;
     }
 
     private void Jump()
@@ -244,7 +245,7 @@ public class PlayerController : MonoBehaviour
         CurrentLane = target;
 
         LaneTween?.Kill();
-        float targetOffset = (CurrentLane - 1) * LaneWidth;
+        float targetOffset = (CurrentLane - 2) * LaneWidth;
         LaneTween = DOTween.To(() => lateralOffset, value => lateralOffset = value,
             targetOffset, LaneChangeDuration).SetEase(Ease.OutQuad);
     }
