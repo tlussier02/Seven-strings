@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
+[DefaultExecutionOrder(-100)]
 public class LevelTools : MonoBehaviour
 {
     public ChartLoader ChartLoader;
@@ -24,14 +25,20 @@ public class LevelTools : MonoBehaviour
     public float JumpLengthBeats = 1f;
     public float RollLengthBeats = 1f;
     public float ObstacleHeight = 1.5f;
-    
+
+    private TrackPath TrackPath;
+    private List<(double time, InputType direction)> Turns;
     private float LaneWidth => LaneSegmentPrefab.transform.localScale.x;
     private float SegmentSize => LaneWidth;
     private double SecondsPerStep => 60.0 / ChartLoader.Bpm / SegmentsPerBeat;
     private float RequiredSpeed => (float)(SegmentSize / SecondsPerStep);
-    private Vector3 OriginPosition => Application.isPlaying ? Player.StartPosition : Player.transform.position;
-    private Quaternion OriginRotation => Application.isPlaying ? Player.StartRotation : Player.transform.rotation;
 
+    private struct TurnPad
+    {
+        public Vector3 Center; 
+        public Vector3 Heading;
+    }
+    
     private struct RollObstacle
     {
         public int StartStep;
@@ -46,9 +53,11 @@ public class LevelTools : MonoBehaviour
         public float Length;
     }
     
-    private void Start()
+    void Awake()
     {
         PlaceTrack();
+        if (Application.isPlaying)
+            Player.SetPath(TrackPath, Turns);
     }
     
     [ContextMenu("Clear All")]
@@ -64,6 +73,7 @@ public class LevelTools : MonoBehaviour
         ClearChildren(BeatParent);
         List<NoteData> notes = ChartLoader.LoadChart();
         SyncPlayerSpeed();
+        BuildPath(notes);
         
         Vector3 start = Player.transform.position;
         Vector3 forward = Player.transform.forward;
@@ -72,12 +82,15 @@ public class LevelTools : MonoBehaviour
 
         foreach (NoteData note in notes)
         {
-            if (note.IsCheckpoint) continue;
+            if (note.IsCheckpoint)
+                continue;
+            
             float length = (float)((note.EndTime - note.Time) * Player.PlayerSpeed);
-            Vector3 pos = start + forward * ((float)(note.Time * Player.PlayerSpeed) + length / 2f)
-                                + right * ((note.Lane - 1) * laneWidth);
+            float distance = (float)(note.Time * Player.PlayerSpeed);
+            Vector3 pos = TrackPosition(distance + length / 2f, note.Lane);
             pos.y = BeatPrefab.transform.position.y;
-            GameObject beat = Instantiate(BeatPrefab, pos, BeatPrefab.transform.rotation, BeatParent);
+            
+            GameObject beat = Instantiate(BeatPrefab, pos, TrackRotation(distance), BeatParent);
             beat.name = $"{note.Input}_{note.Time}";
             if (note.IsHold)
                 beat.transform.localScale = new Vector3(beat.transform.localScale.x, beat.transform.localScale.y, length);
@@ -89,12 +102,15 @@ public class LevelTools : MonoBehaviour
     {
         ClearChildren(TrackParent);
         List<NoteData> notes = ChartLoader.LoadChart();
-        if (notes.Count == 0) return;
+        if (notes.Count == 0)
+            return;
         SyncPlayerSpeed();
+        BuildPath(notes);
         
         TrackLayout layout = BuildLayout(notes, SecondsPerStep);
         SpawnTiles(layout, SegmentSize);
-        SpawnInsetSegments(layout, SegmentSize);
+        SpawnTurnPads(layout, SegmentSize);
+        SpawnInsetSegments(layout);
         SpawnObstacles(layout, SegmentSize);
         SpawnCheckpoints();
     }
@@ -109,15 +125,18 @@ public class LevelTools : MonoBehaviour
         public int TotalSteps;
         public bool[,] HasTrack;
         public bool[,] IsGap;
+        public bool[] IsPad;
         public List<RollObstacle> Obstacles = new List<RollObstacle>();
         public List<InsetSegment> InsetSegments = new List<InsetSegment>();
         public List<InsetSegment> LaneChangeSegments = new List<InsetSegment>();
+        public List<TurnPad> TurnPads = new List<TurnPad>();
 
         public TrackLayout(int totalSteps)
         {
             TotalSteps = totalSteps;
             HasTrack = new bool[totalSteps, 3];
             IsGap = new bool[totalSteps, 3];
+            IsPad = new bool[totalSteps];
         }
 
         public void MarkTrack(int step, int lane)
@@ -132,6 +151,21 @@ public class LevelTools : MonoBehaviour
                 IsGap[step, lane] = true;
         }
     }
+    
+    private void BuildPath(List<NoteData> notes)
+    {
+        var turnSteps = new Dictionary<int, InputType>();
+        Turns = new List<(double time, InputType direction)>();
+        foreach (NoteData note in notes)
+            if (note.IsTurn)
+            {
+                turnSteps[TimeToStep(note.Time, SecondsPerStep)] = note.Input;
+                Turns.Add((note.Time, note.Input));
+            }
+
+        TrackPath = new TrackPath(Player.transform.position, Player.transform.forward, SegmentSize, SecondsPerStep, -ExtraStartSegments, CalculateTotalSteps(notes, SecondsPerStep), turnSteps);
+    }
+    
 
     private TrackLayout BuildLayout(List<NoteData> notes, double secondsPerStep)
     {
@@ -148,7 +182,15 @@ public class LevelTools : MonoBehaviour
                 layout.MarkTrack(fillStep, currentLane);
             
             if (note.IsTurn)
+            {
+                layout.TurnPads.Add(new TurnPad { Center = TrackPath.CenterAt(noteStep), Heading = TrackPath.HeadingAt(noteStep - 1) });
+                for (int s = noteStep - 1; s <= noteStep + 1; s++)
+                    if (s >= 0 && s < layout.TotalSteps)
+                        layout.IsPad[s] = true;
+                currentLane = 1;
                 continue;
+            }
+
             
             if (!note.IsCheckpoint && note.Lane != currentLane)
                 Debug.LogWarning($"Note {note.Id} ({note.Input}) at {note.Time:F2}s is in lane {note.Lane} but the path is in lane {currentLane}");
@@ -287,9 +329,14 @@ public class LevelTools : MonoBehaviour
     private void SpawnTiles(TrackLayout layout, float segmentLength)
     {
         Vector3 prefabScale = LaneSegmentPrefab.transform.localScale;
-
+        
         for (int step = -ExtraStartSegments; step < layout.TotalSteps; step++)
         {
+            if (step >= 0 && layout.IsPad[step])
+                continue;
+            
+            Vector3 center = TrackPath.CenterAt(step);
+            Vector3 heading = TrackPath.HeadingAt(step);
             for (int lane = 0; lane < 3; lane++)
             {
                 bool placeTile = step < 0 ? lane == 1 : layout.HasTrack[step, lane] && !layout.IsGap[step, lane];
@@ -297,8 +344,8 @@ public class LevelTools : MonoBehaviour
                 if (!placeTile)
                     continue;
 
-                Vector3 pos = TrackPosition(step * segmentLength, lane);
-                GameObject segment = Instantiate(LaneSegmentPrefab, pos, Player.transform.rotation, TrackParent);
+                Vector3 pos = center + TrackPath.RightOf(heading) * ((lane - 1) * LaneWidth) + LaneOffset;
+                GameObject segment = Instantiate(LaneSegmentPrefab, pos, Quaternion.LookRotation(heading), TrackParent);
                 segment.transform.localScale = new Vector3(prefabScale.x, prefabScale.y, segmentLength);
                 segment.name = $"Track_{step}_Lane{lane}";
 
@@ -317,7 +364,7 @@ public class LevelTools : MonoBehaviour
             float length = obstacle.LengthSteps * segmentLength;
             Vector3 pos = TrackPosition(obstacle.StartStep * segmentLength + length / 2f, obstacle.Lane)
                           + Vector3.up * ObstacleHeight;
-            GameObject obstacleObject = Instantiate(RollObstaclePrefab, pos, Player.transform.rotation, TrackParent);
+            GameObject obstacleObject = Instantiate(RollObstaclePrefab, pos, TrackRotation(obstacle.StartStep * segmentLength), TrackParent);
             obstacleObject.transform.localScale = new Vector3(laneWidth, obstacleObject.transform.localScale.y, length);
         }
     }
@@ -330,12 +377,12 @@ public class LevelTools : MonoBehaviour
         {
             Vector3 pos = TrackPosition((float)(time * Player.PlayerSpeed), 1);
             pos.y = CheckpointPrefab.transform.position.y;
-            GameObject marker = Instantiate(CheckpointPrefab, pos, Player.transform.rotation, TrackParent);
+            GameObject marker = Instantiate(CheckpointPrefab, pos, TrackRotation((float)(time * Player.PlayerSpeed)), TrackParent);
             marker.transform.localScale = new Vector3(laneWidth * 3f, marker.transform.localScale.y, marker.transform.localScale.z);
         }
     }
     
-    private void SpawnInsetSegments(TrackLayout layout, float segmentLength)
+    private void SpawnInsetSegments(TrackLayout layout)
     {
         Vector3 prefabScale = LaneSegmentPrefab.transform.localScale;
         List<InsetSegment> segments = new List<InsetSegment>(layout.InsetSegments);
@@ -344,7 +391,7 @@ public class LevelTools : MonoBehaviour
         foreach (InsetSegment inset in segments)
         {
             Vector3 pos = TrackPosition(inset.StartDistance + inset.Length / 2f, inset.Lane);
-            GameObject segment = Instantiate(LaneSegmentPrefab, pos, Player.transform.rotation, TrackParent);
+            GameObject segment = Instantiate(LaneSegmentPrefab, pos, TrackRotation(inset.StartDistance), TrackParent);
 
             segment.transform.localScale = new Vector3(prefabScale.x, prefabScale.y, inset.Length);
             segment.name = $"Inset_Lane{inset.Lane}_{inset.Length:F2}";
@@ -352,13 +399,37 @@ public class LevelTools : MonoBehaviour
         }
     }
     
+    private void SpawnTurnPads(TrackLayout layout, float segmentLength)
+    {
+        Vector3 prefabScale = LaneSegmentPrefab.transform.localScale;
+        foreach (TurnPad pad in layout.TurnPads)
+        {
+            Vector3 right = TrackPath.RightOf(pad.Heading);
+            for (int row = -1; row <= 1; row++)
+            {
+                for (int lane = 0; lane < 3; lane++)
+                {
+                    Vector3 pos = pad.Center + pad.Heading * (row * segmentLength) + right * ((lane - 1) * LaneWidth) + LaneOffset;
+                    GameObject tile = Instantiate(LaneSegmentPrefab, pos, Quaternion.LookRotation(pad.Heading), TrackParent);
+                    
+                    tile.transform.localScale = new Vector3(prefabScale.x, prefabScale.y, segmentLength);
+                    tile.name = $"Pad_{row}_Lane{lane}";
+                    tile.GetComponentInChildren<Renderer>().sharedMaterial =
+                        ((row + lane) & 1) == 0 ? LaneMaterialA : LaneMaterialB;
+                }
+            }
+        }
+    }
+    
     private Vector3 TrackPosition(float distance, int lane)
     {
-        return OriginPosition
-               + OriginRotation * Vector3.forward * distance
-               + OriginRotation * Vector3.right * ((lane - 1) * LaneWidth)
-               + LaneOffset;
+        double time = distance / SegmentSize * SecondsPerStep;
+        return TrackPath.GetPosition(time) + TrackPath.RightOf(TrackPath.GetHeading(time)) * ((lane - 1) * LaneWidth) + LaneOffset;
     }
+
+    private Quaternion TrackRotation(float distance) =>
+        Quaternion.LookRotation(TrackPath.GetHeading(distance / SegmentSize * SecondsPerStep));
+
 
     private static void ClearChildren(Transform parent)
     {
@@ -370,4 +441,6 @@ public class LevelTools : MonoBehaviour
     {
         return RequiredSpeed;
     }
+    
+    public TrackPath GetPath() => TrackPath;
 }
