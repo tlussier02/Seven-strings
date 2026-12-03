@@ -6,6 +6,7 @@ public class PlayerController : MonoBehaviour
 {
     public InputHandler InputHandler;
     public ReceptorClock ReceptorClock;
+    public QteController QteController;
     public LevelTools LevelTools;
     [System.NonSerialized]
     public float PlayerSpeed;
@@ -50,6 +51,9 @@ public class PlayerController : MonoBehaviour
 
         if (LevelTools != null)
             PlayerSpeed = LevelTools.GetRequiredSpeed();
+
+        if (QteController == null)
+            QteController = FindAnyObjectByType<QteController>();
 
         LaneSegment = LevelTools != null && LevelTools.LaneSegmentPrefab != null
             ? LevelTools.LaneSegmentPrefab.transform
@@ -147,6 +151,9 @@ public class PlayerController : MonoBehaviour
 
     private void HandleInput(InputType inputType)
     {
+        if (QteController?.State == GameplayState.Qte)
+            return;
+        
         switch (inputType)
         {
             case InputType.Right:
