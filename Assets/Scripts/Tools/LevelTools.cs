@@ -87,7 +87,17 @@ public class LevelTools : MonoBehaviour
             
             float length = (float)((note.EndTime - note.Time) * Player.PlayerSpeed);
             float distance = (float)(note.Time * Player.PlayerSpeed);
-            Vector3 pos = TrackPosition(distance + length / 2f, note.Lane);
+            
+            Vector3 pos;
+            if (note.IsTurn)
+            {
+                int turnStep = TimeToStep(note.Time, SecondsPerStep);
+                pos = TrackPath.CenterAt(turnStep) + LaneOffset;
+            }
+            else
+            {
+                pos = TrackPosition(distance + length / 2f, note.Lane);
+            }
             pos.y = BeatPrefab.transform.position.y;
             
             GameObject beat = Instantiate(BeatPrefab, pos, TrackRotation(distance), BeatParent);
