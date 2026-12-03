@@ -51,6 +51,9 @@ public class NoteManager : MonoBehaviour
                     break;
                 }
 
+            if (Notes[i].IsTurn)
+                early = Math.Min(early, InputJudge.WidestThreshold);
+
             for (int j = i + 1; j < Notes.Count; j++)
                 if (Notes[j].Input == Notes[i].Input)
                 {
@@ -67,9 +70,14 @@ public class NoteManager : MonoBehaviour
         // Stop any hold sustain before dropping the notes, so the sound never keeps playing after a restore.
         for (int i = Sustains.Count - 1; i >= 0; i--)
             EndSustain(i);
+        
         ActiveNotes.Clear();
         NextActivateIndex = Notes.FindIndex(note => note.Time >= songTime);
-        if (NextActivateIndex < 0) NextActivateIndex = Notes.Count;
+        
+        if (NextActivateIndex < 0) 
+            NextActivateIndex = Notes.Count;
+        
+        PlayerController.TurnWindowOpen = false;
     }
 
     public void Tick(double receptor)
@@ -90,33 +98,6 @@ public class NoteManager : MonoBehaviour
         {
             ActiveNote active = ActiveNotes[i];
             
-            // turn
-            if (active.Note.IsTurn)
-            {
-                Debug.Log("Turn is active");
-                // if pressed
-                if (active.Pressed)
-                {
-                    // outside input timing window
-                    if (InputJudge.Evaluate(receptor, active.Note.Time) == InputJudge.Judgement.Miss)
-                    {
-                        // execute turn
-                        PlayerController.Turn(active.Note.Input);
-                        continue;
-                    } 
-                    
-                    // inside timing window
-                    if (receptor < active.Note.Time)
-                        continue;
-                    // execute turn on beat
-                    PlayerController.Turn(active.Note.Input);
-                    
-                    ActiveNotes.RemoveAt(i);
-                }
-                
-                
-            }
-            
             // expired note
             double expireAt = (active.Note.IsHold && active.Pressed ? active.Note.EndTime : active.Note.Time)
                               + NoteWindows[active.Note.Id].late;            
@@ -125,7 +106,18 @@ public class NoteManager : MonoBehaviour
 
             if (!active.Pressed)
                 OnJudgement?.Invoke(active.Note, active.Note.Input, InputJudge.Judgement.Miss);
-           
+            
+            bool turnOpen = false;
+            foreach (ActiveNote a in ActiveNotes)
+            {
+                if (a.Note.IsTurn)
+                {
+                    turnOpen = true;
+                    break;
+                }
+            }
+
+            PlayerController.TurnWindowOpen = turnOpen;
             ActiveNotes.RemoveAt(i);
         }
     }
@@ -144,6 +136,12 @@ public class NoteManager : MonoBehaviour
             
             active.Pressed = true;
             ActiveNotes[i] = active;
+            if (active.Note.IsTurn)
+            {
+                if (judgement == InputJudge.Judgement.Miss) PlayerController.TurnOffRails(active.Note.Input);
+                else PlayerController.ArmTurn(receptor);
+            }
+            
             if (active.Note.IsHold && judgement != InputJudge.Judgement.Miss)
             {
                 Sustains.Add(active.Note);
