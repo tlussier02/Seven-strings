@@ -108,6 +108,7 @@ public class CheckpointManager : MonoBehaviour
             rhythm.GetComponent<ScheduledAudioPlayer>().ScheduleFrom(note.Time);
             rhythm.GetComponent<ReceptorClock>().Seek(note.Time);
             rhythm.GetComponent<NoteManager>().Seek(note.Time);
+            rhythm.GetComponent<QteController>()?.Seek(note.Time);
             Debug.Log($"Restarting from checkpoint {id} at {note.Time:F3} seconds", this);
             return true;
         }
