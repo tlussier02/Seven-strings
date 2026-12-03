@@ -36,7 +36,9 @@ public class CheckpointManager : MonoBehaviour
                 spawn.SetPositionAndRotation(level.GetPath().GetPosition(note.Time), Quaternion.LookRotation(level.GetPath().GetHeading(note.Time)));
                 chartSpawns[note.Id] = (spawn, lane);
             }
-            else if (!note.IsTurn && (note.Input == InputType.Left || note.Input == InputType.Right))
+            else if (!note.IsTurn)
+                lane = 1;
+            else if (note.Input == InputType.Left || note.Input == InputType.Right)
                 lane = Mathf.Clamp(lane + (note.Input == InputType.Right ? 1 : -1), 0, 2);
         }
     }

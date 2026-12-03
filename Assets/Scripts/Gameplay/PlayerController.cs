@@ -85,7 +85,7 @@ public class PlayerController : MonoBehaviour
         {
             Vector3 pathPosition = TrackPath.GetPosition(now);
             Vector3 heading = TrackPath.GetHeading(now);
-            Vector3 right = Vector3.Cross(Vector3.up, heading).normalized;
+            Vector3 right = TrackPath.RightOf(heading);
             Vector3 trackPosition = pathPosition + right * lateralOffset + (LevelTools != null ? LevelTools.LaneOffset : Vector3.zero);
             transform.position = new Vector3(trackPosition.x, transform.position.y, trackPosition.z);
         }
@@ -177,14 +177,18 @@ public class PlayerController : MonoBehaviour
     {
         LaneTween?.Kill();
         JumpTween?.Kill();
-        CurrentLane = lane;
-        lateralOffset = (lane - 2) * LaneWidth;
+        
+        int playerLane = lane + 1;
+        CurrentLane = playerLane;
+        lateralOffset = (playerLane - 2) * LaneWidth;
         GroundY = spawn.position.y;
+        
         int turnIndex = Turns.FindIndex(t => t.time > time);
         NextTurn = turnIndex >= 0 ? turnIndex : Turns.Count;
         TurnArmed = false;
         Detached = false;
         transform.SetPositionAndRotation(spawn.position, spawn.rotation);
+        
         if (TryGetComponent<Rigidbody>(out var body))
         {
             body.position = spawn.position;
