@@ -22,10 +22,7 @@ public class CheckpointManager : MonoBehaviour
         if (!useChartSpawns) return;
         LevelTools level = FindAnyObjectByType<LevelTools>();
         List<NoteData> notes = rhythm.GetComponent<ChartLoader>().LoadChart();
-        float speed = level.GetRequiredSpeed();
-        Vector3 origin = player.transform.position;
         int lane = 1;
-        float width = level.LaneSegmentPrefab.transform.localScale.x;
 
         foreach (NoteData note in notes)
         {
@@ -36,7 +33,7 @@ public class CheckpointManager : MonoBehaviour
                 spawn.SetPositionAndRotation(level.GetPath().GetPosition(note.Time), Quaternion.LookRotation(level.GetPath().GetHeading(note.Time)));
                 chartSpawns[note.Id] = (spawn, lane);
             }
-            else if (!note.IsTurn)
+            else if (note.IsTurn)
                 lane = 1;
             else if (note.Input == InputType.Left || note.Input == InputType.Right)
                 lane = Mathf.Clamp(lane + (note.Input == InputType.Right ? 1 : -1), 0, 2);
