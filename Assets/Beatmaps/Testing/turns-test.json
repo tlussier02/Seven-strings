@@ -1,251 +1,239 @@
 {
 	"bgm": "",
-	"bpm": "100",
+	"bpm": "120",
 	"offset": "0",
 	"charts": [
 		{
-			"uuid": "a7721482-d43f-4f52-9109-86be64a482f3",
-			"name": "Chart",
+			"uuid": "82bca26d-3c16-46bf-8257-2523d80df2a2",
+			"name": "Chart(1)",
 			"laneCount": 3,
 			"notes": [
 				{
-					"uuid": "36f59d3e-557d-4f6f-a554-30f6a29eabc9",
-					"songPos": 600,
+					"uuid": "7f5089b4-43c9-45e1-a9c0-c93db6ba4230",
+					"songPos": 500,
 					"beat": 1,
 					"lane": 2
 				},
 				{
-					"uuid": "f1f6f015-ca8e-49aa-9ce1-5762223eebca",
-					"songPos": 1200,
-					"beat": 2,
-					"lane": 2
-				},
-				{
-					"uuid": "b555d9e0-9178-4770-ad79-1da85b4d1953",
-					"songPos": 1800,
+					"uuid": "c5cda7be-15e0-4362-bfa7-b28ee66e89ae",
+					"songPos": 1500,
 					"beat": 3,
 					"lane": 2
 				},
 				{
-					"uuid": "4c3d86d3-76d7-4798-a1f1-777810d64dce",
-					"songPos": 1800,
-					"beat": 3,
-					"lane": 1
-				},
-				{
-					"uuid": "b67bedf8-b985-42d1-82c4-42d8a02efead",
-					"songPos": 2400,
-					"beat": 4,
-					"lane": 1
-				},
-				{
-					"uuid": "af7703a6-4c17-44f2-9b56-c3039662a0fa",
-					"songPos": 2400,
-					"beat": 4,
+					"uuid": "96420958-cb71-4407-aa68-6f28a042b930",
+					"songPos": 2250,
+					"beat": 4.5,
 					"lane": 3
 				},
 				{
-					"uuid": "5a9b5a9c-9762-4966-9f7f-ae9646bd9004",
-					"songPos": 2550,
-					"beat": 4.25,
-					"lane": 3
-				},
-				{
-					"uuid": "27fdf076-d45d-488b-ad16-fb5359475f92",
-					"songPos": 2550,
-					"beat": 4.25,
-					"lane": 1
-				},
-				{
-					"uuid": "4ca9bcb8-23af-463d-a63c-8fb629d14b1a",
-					"songPos": 2700,
+					"uuid": "42cdf535-d07c-478c-88a4-0315f4e3956b",
+					"songPos": 2250,
 					"beat": 4.5,
 					"lane": 1
 				},
 				{
-					"uuid": "55663b94-d587-4dd6-9a2f-cdcdafb37e93",
-					"songPos": 3000,
+					"uuid": "4113c9c3-ac20-483f-8fae-affe67e006f9",
+					"songPos": 2375,
+					"beat": 4.75,
+					"lane": 1
+				},
+				{
+					"uuid": "af4c2c9d-8ceb-4a45-bf8d-3c52feba5677",
+					"songPos": 2375,
+					"beat": 4.75,
+					"lane": 3
+				},
+				{
+					"uuid": "64a73ac3-8c94-44a3-9793-3e78edd0c7d7",
+					"songPos": 2500,
 					"beat": 5,
-					"lane": 1
-				},
-				{
-					"uuid": "cafdacd2-297b-4cd0-80dd-014b22c5af25",
-					"songPos": 3000,
-					"beat": 5,
-					"lane": 3
-				},
-				{
-					"uuid": "15d9e256-50b3-4227-95bf-1663b1a139e5",
-					"songPos": 3300,
-					"beat": 5.5,
 					"lane": 2
 				},
 				{
-					"uuid": "a5dd3846-977f-4291-a97b-05eea515ea45",
-					"songPos": 3600,
-					"beat": 6,
-					"lane": 2
-				},
-				{
-					"uuid": "cd29a128-adb8-4bc2-b386-041c05905030",
-					"songPos": 3900,
-					"beat": 6.5,
-					"lane": 2
-				},
-				{
-					"uuid": "7f2b7b4c-2d81-4631-aa3d-337603db8bc0",
-					"songPos": 4200,
+					"uuid": "da4abba5-a955-46fa-9f43-282f3ec9c7b1",
+					"songPos": 3500,
 					"beat": 7,
-					"lane": 1
-				},
-				{
-					"uuid": "1fa32620-07f7-4414-b3c9-add932da63c9",
-					"songPos": 4200,
-					"beat": 7,
-					"lane": 3
-				},
-				{
-					"uuid": "ebaa26d7-b74e-49f6-945c-228847046ba0",
-					"songPos": 4350,
-					"beat": 7.25,
-					"lane": 3
-				},
-				{
-					"uuid": "5ad0995a-6ab1-4d27-853d-ffacea7e7505",
-					"songPos": 4350,
-					"beat": 7.25,
-					"lane": 1
-				},
-				{
-					"uuid": "b8283ac1-95ec-4b43-ae48-4079a2e86424",
-					"songPos": 4800,
-					"beat": 8,
 					"lane": 2
 				},
 				{
-					"uuid": "748d9ff3-091d-4703-b49f-db3e34e4b879",
-					"songPos": 5100,
-					"beat": 8.5,
-					"lane": 2
+					"uuid": "1fe06ccf-f0d4-4820-a0a2-6d3c3703aee7",
+					"songPos": 3750,
+					"beat": 7.5,
+					"lane": 1
 				},
 				{
-					"uuid": "da13bfbf-db8e-4e3b-94bd-ee948c2433a0",
-					"songPos": 5400,
+					"uuid": "240b93e4-201b-4336-aaa5-715c79c4bb44",
+					"songPos": 3750,
+					"beat": 7.5,
+					"lane": 3
+				},
+				{
+					"uuid": "0d149e6b-2fb2-47b3-92cf-7a90645e1d4e",
+					"songPos": 3875,
+					"beat": 7.75,
+					"lane": 3
+				},
+				{
+					"uuid": "1a2d939a-5bb2-4024-8fa4-3fe2cd03de73",
+					"songPos": 3875,
+					"beat": 7.75,
+					"lane": 1
+				},
+				{
+					"uuid": "4a155d4b-1807-4d8b-8dd8-b75ea8eaf0f2",
+					"songPos": 4500,
 					"beat": 9,
 					"lane": 2
 				},
 				{
-					"uuid": "c75cab50-74c2-4f5c-9deb-63b64da5ac99",
-					"songPos": 5400,
-					"beat": 9,
-					"lane": 3
+					"uuid": "136c98ca-212c-40b4-84c3-a104463aee0b",
+					"songPos": 5500,
+					"beat": 11,
+					"lane": 2
 				},
 				{
-					"uuid": "ba51aeec-230e-42ef-a4f2-9e95faa81de7",
-					"songPos": 5700,
-					"beat": 9.5,
-					"lane": 3
-				},
-				{
-					"uuid": "0f44cf22-e649-43b5-9393-4b8ecc102c32",
-					"songPos": 6000,
-					"beat": 10,
-					"lane": 3
-				},
-				{
-					"uuid": "ce17fc68-a7dd-4884-b2c2-15d7942a47cf",
-					"songPos": 6300,
-					"beat": 10.5,
-					"lane": 3
-				},
-				{
-					"uuid": "5f7adcdb-b501-436b-aa74-3c27de14727c",
-					"songPos": 6300,
-					"beat": 10.5,
+					"uuid": "5cccdfd5-32e0-463f-bbe1-4d32a9d1d518",
+					"songPos": 5500,
+					"beat": 11,
 					"lane": 1
 				},
 				{
-					"uuid": "0a806674-6374-4ff0-9f61-18ff64782e09",
-					"songPos": 6450,
-					"beat": 10.75,
+					"uuid": "da44af98-0558-48c1-bebe-1ce82a5d87fc",
+					"songPos": 6500,
+					"beat": 13,
 					"lane": 1
 				},
 				{
-					"uuid": "5a865c3c-7656-4e10-b150-ff3e1649c727",
-					"songPos": 6450,
-					"beat": 10.75,
-					"lane": 3
-				},
-				{
-					"uuid": "d946ecb3-b8c8-437d-b8fe-603e389559e1",
-					"songPos": 6900,
-					"beat": 11.5,
-					"lane": 3
-				},
-				{
-					"uuid": "62790f5f-66eb-455b-9c91-5e59bb7d903f",
-					"songPos": 7200,
-					"beat": 12,
-					"lane": 3
-				},
-				{
-					"uuid": "06e9110f-d738-408a-b5fe-34db95ff0023",
-					"songPos": 7800,
+					"uuid": "77d47197-ac3d-4ef9-8eda-02f2b5ada8da",
+					"songPos": 6500,
 					"beat": 13,
 					"lane": 3
 				},
 				{
-					"uuid": "37359e96-02c2-42a2-9e29-fcccfc6bc54b",
-					"songPos": 8400,
+					"uuid": "98121430-cf28-4ddf-a021-79532fc150ce",
+					"songPos": 7000,
 					"beat": 14,
+					"lane": 2
+				},
+				{
+					"uuid": "f641926a-84d2-42e6-8335-4fa1d4dbd26a",
+					"songPos": 8000,
+					"beat": 16,
+					"lane": 2
+				},
+				{
+					"uuid": "2058cde4-7e82-4220-be61-e0f35c64f47f",
+					"songPos": 9000,
+					"beat": 18,
+					"lane": 2
+				},
+				{
+					"uuid": "fdd034cb-473b-432b-9789-38d445d6aebc",
+					"songPos": 9750,
+					"beat": 19.5,
+					"lane": 1
+				},
+				{
+					"uuid": "a01e722b-48b2-4442-9a83-fe1245975733",
+					"songPos": 9750,
+					"beat": 19.5,
 					"lane": 3
+				},
+				{
+					"uuid": "0b37ba7d-b869-484b-978f-ca03bf772990",
+					"songPos": 9875,
+					"beat": 19.75,
+					"lane": 3
+				},
+				{
+					"uuid": "4e33e8dd-ebbc-46e4-8f2f-2921d74c88ac",
+					"songPos": 9875,
+					"beat": 19.75,
+					"lane": 1
+				},
+				{
+					"uuid": "b852fa66-626c-4ef3-ab57-f5bc15c741b1",
+					"songPos": 10000,
+					"beat": 20,
+					"lane": 2
+				},
+				{
+					"uuid": "3fd49e0e-cc5c-473a-976e-d93a29bd2984",
+					"songPos": 10500,
+					"beat": 21,
+					"lane": 3
+				},
+				{
+					"uuid": "febb3d2f-65f2-4c60-afa4-cfc9fb73431e",
+					"songPos": 10500,
+					"beat": 21,
+					"lane": 1
+				},
+				{
+					"uuid": "88771d25-a693-4eb2-afa9-e6f47c4a7cc6",
+					"songPos": 10750,
+					"beat": 21.5,
+					"lane": 2
+				},
+				{
+					"uuid": "84c9b5aa-52df-477a-808b-dee9ff9057e3",
+					"songPos": 11250,
+					"beat": 22.5,
+					"lane": 2
+				},
+				{
+					"uuid": "64de0333-f7ff-43b2-8e76-d55daa05cc09",
+					"songPos": 11750,
+					"beat": 23.5,
+					"lane": 2
 				}
 			],
 			"links": [
 				{
-					"uuid": "a8467e07-c435-4287-97e8-c6b658e997da",
-					"startNote": "b555d9e0-9178-4770-ad79-1da85b4d1953",
-					"endNote": "4c3d86d3-76d7-4798-a1f1-777810d64dce"
+					"uuid": "273fa500-ffb2-40a5-a420-d8e2de092749",
+					"startNote": "4113c9c3-ac20-483f-8fae-affe67e006f9",
+					"endNote": "af4c2c9d-8ceb-4a45-bf8d-3c52feba5677"
 				},
 				{
-					"uuid": "b80dcbae-afdc-4431-83bf-d5e6e1a46296",
-					"startNote": "55663b94-d587-4dd6-9a2f-cdcdafb37e93",
-					"endNote": "cafdacd2-297b-4cd0-80dd-014b22c5af25"
+					"uuid": "65822d65-8fa9-405f-b5b8-b9ed734bc6e4",
+					"startNote": "96420958-cb71-4407-aa68-6f28a042b930",
+					"endNote": "42cdf535-d07c-478c-88a4-0315f4e3956b"
 				},
 				{
-					"uuid": "a66debe4-4c4d-4d96-9449-cd93ddef1e0d",
-					"startNote": "b67bedf8-b985-42d1-82c4-42d8a02efead",
-					"endNote": "af7703a6-4c17-44f2-9b56-c3039662a0fa"
+					"uuid": "d64f8326-4221-477b-a119-1970eb3be974",
+					"startNote": "1fe06ccf-f0d4-4820-a0a2-6d3c3703aee7",
+					"endNote": "240b93e4-201b-4336-aaa5-715c79c4bb44"
 				},
 				{
-					"uuid": "cc37ba2e-e69f-497c-9ec4-ede6a8612445",
-					"startNote": "5a9b5a9c-9762-4966-9f7f-ae9646bd9004",
-					"endNote": "27fdf076-d45d-488b-ad16-fb5359475f92"
+					"uuid": "f97b949d-65b6-4f95-9f70-cff43d92ca17",
+					"startNote": "0d149e6b-2fb2-47b3-92cf-7a90645e1d4e",
+					"endNote": "1a2d939a-5bb2-4024-8fa4-3fe2cd03de73"
 				},
 				{
-					"uuid": "e6a199cc-db88-4ea0-aa9b-06aae1b9d5fc",
-					"startNote": "7f2b7b4c-2d81-4631-aa3d-337603db8bc0",
-					"endNote": "1fa32620-07f7-4414-b3c9-add932da63c9"
+					"uuid": "48ff9af0-62b3-437a-b185-47c7769d6e10",
+					"startNote": "136c98ca-212c-40b4-84c3-a104463aee0b",
+					"endNote": "5cccdfd5-32e0-463f-bbe1-4d32a9d1d518"
 				},
 				{
-					"uuid": "e3f8b6ea-779d-481b-a75e-70cbf11fb651",
-					"startNote": "ebaa26d7-b74e-49f6-945c-228847046ba0",
-					"endNote": "5ad0995a-6ab1-4d27-853d-ffacea7e7505"
+					"uuid": "45057c6c-0c81-400a-9118-9de9eef7f997",
+					"startNote": "da44af98-0558-48c1-bebe-1ce82a5d87fc",
+					"endNote": "77d47197-ac3d-4ef9-8eda-02f2b5ada8da"
 				},
 				{
-					"uuid": "8e4c4224-7bb6-4309-974e-390c14eca3f3",
-					"startNote": "da13bfbf-db8e-4e3b-94bd-ee948c2433a0",
-					"endNote": "c75cab50-74c2-4f5c-9deb-63b64da5ac99"
+					"uuid": "c28a97cd-1f93-4f09-979f-b0865c43e421",
+					"startNote": "fdd034cb-473b-432b-9789-38d445d6aebc",
+					"endNote": "a01e722b-48b2-4442-9a83-fe1245975733"
 				},
 				{
-					"uuid": "a7ad2107-407e-4fee-8708-c4202a0bcf79",
-					"startNote": "ce17fc68-a7dd-4884-b2c2-15d7942a47cf",
-					"endNote": "5f7adcdb-b501-436b-aa74-3c27de14727c"
+					"uuid": "1e2e74ab-f9df-41ac-88f0-2cd4aa482eb5",
+					"startNote": "0b37ba7d-b869-484b-978f-ca03bf772990",
+					"endNote": "4e33e8dd-ebbc-46e4-8f2f-2921d74c88ac"
 				},
 				{
-					"uuid": "5d1abbf3-6a5a-4ad3-b1fd-b0a09d24c462",
-					"startNote": "0a806674-6374-4ff0-9f61-18ff64782e09",
-					"endNote": "5a865c3c-7656-4e10-b150-ff3e1649c727"
+					"uuid": "e9f7edf3-0c54-42e2-bc9f-5e01541e3364",
+					"startNote": "3fd49e0e-cc5c-473a-976e-d93a29bd2984",
+					"endNote": "febb3d2f-65f2-4c60-afa4-cfc9fb73431e"
 				}
 			]
 		}
