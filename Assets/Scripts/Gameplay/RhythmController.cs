@@ -13,6 +13,7 @@ public class RhythmController : MonoBehaviour
     private NoteManager NoteManager;
     // private AnimationManager AnimationManager;
     private HarmonyMeter HarmonyMeter;
+    private QteController QteController;
 
     void Awake()
     {
@@ -25,12 +26,14 @@ public class RhythmController : MonoBehaviour
         SfxPlayer = GetComponent<SfxPlayer>();
         NoteManager = GetComponent<NoteManager>();
         HarmonyMeter = GetComponent<HarmonyMeter>();
+        QteController = GetComponent<QteController>();
         
         ReceptorClock.ScheduledAudioPlayer = ScheduledAudioPlayer;
         NoteManager.ReceptorClock = ReceptorClock;
         NoteManager.InputJudge = InputJudge;
         
         List<NoteData> notes = ChartLoader.LoadChart();
+        QteController.SetRegions(ChartLoader.QteRegions);
         ReceptorClock.SetNotes(notes);
         NoteManager.SetNotes(notes);
         // AnimationManager.SetNotes(notes);
@@ -80,6 +83,7 @@ public class RhythmController : MonoBehaviour
             return;
 
         NoteManager.Tick(ReceptorClock.Receptor);
+        QteController.Tick(ReceptorClock.Receptor);
         InputHandler.Tick();
         // double preSyncTime = AudioSettings.dspTime - (ScheduledAudioPlayer.ScheduledStartTime + ReceptorClock.LatencyCompensation);
         // AnimationManager.Tick(ReceptorClock.Receptor, ReceptorClock.FoundOvertime, preSyncTime);
