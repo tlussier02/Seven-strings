@@ -33,8 +33,7 @@ public class CheckpointManager : MonoBehaviour
             {
                 var spawn = new GameObject("Chart Checkpoint " + note.Id).transform;
                 spawn.SetParent(transform, false);
-                spawn.SetPositionAndRotation(origin + player.transform.forward * (float)(note.Time * speed)
-                                                    + player.transform.right * ((lane - 1) * width), player.transform.rotation);
+                spawn.SetPositionAndRotation(level.GetPath().GetPosition(note.Time), Quaternion.LookRotation(level.GetPath().GetHeading(note.Time)));
                 chartSpawns[note.Id] = (spawn, lane);
             }
             else if (!note.IsTurn && (note.Input == InputType.Left || note.Input == InputType.Right))
@@ -103,7 +102,7 @@ public class CheckpointManager : MonoBehaviour
             // Resolve time from the current chart, never from saved gameplay state.
             HasCheckpoint = true;
             CheckpointTime = note.Time;
-            player.RestoreCheckpoint(checkpointSpawn, spawnLane);
+            player.RestoreCheckpoint(checkpointSpawn, spawnLane, CheckpointTime);
             rhythm.GetComponent<ScheduledAudioPlayer>().ScheduleFrom(note.Time);
             rhythm.GetComponent<ReceptorClock>().Seek(note.Time);
             rhythm.GetComponent<NoteManager>().Seek(note.Time);
