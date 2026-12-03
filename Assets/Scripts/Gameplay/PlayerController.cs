@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using DG.Tweening;
 
@@ -13,14 +14,19 @@ public class PlayerController : MonoBehaviour
     public float TurnDuration = 0.15f;
     public Vector3 StartPosition { get; private set; }
     public Quaternion StartRotation { get; private set; }
-    
+    public bool TurnWindowOpen { get; set; }
+
+    private TrackPath TrackPath;
     [SerializeField] private float fallbackLaneWidth = 10f;
     [SerializeField] private float fallbackJumpDuration = 0.5f;
     private int CurrentLane = 1;
     private float LaneWidth;
-    private float CenterX;
+    private float lateralOffset;
     private float GroundY;
-    private float TargetYaw;
+    private int NextTurn;
+    private bool TurnArmed;
+    private bool Detached;
+    private List<(double time, InputType direction)> Turns = new List<(double time, InputType direction)>();
     private Transform LaneSegment;
     private Tween LaneTween;
     private Tween JumpTween;
@@ -31,6 +37,7 @@ public class PlayerController : MonoBehaviour
     {
         StartPosition = transform.position;
         StartRotation = transform.rotation;
+        GroundY = transform.position.y;
         LevelTools = FindAnyObjectByType<LevelTools>();
 
         if (InputHandler == null)
@@ -48,14 +55,9 @@ public class PlayerController : MonoBehaviour
             ? LevelTools.LaneSegmentPrefab.transform
             : null;
 
-        CenterX = transform.position.x;
-
         LaneWidth = LaneSegment != null
             ? LaneSegment.localScale.x
             : fallbackLaneWidth;
-
-        GroundY = transform.position.y;
-        TargetYaw = transform.eulerAngles.y;
     }
 
     void Update()
@@ -64,7 +66,29 @@ public class PlayerController : MonoBehaviour
             return;
         if (ReceptorClock == null || !ReceptorClock.FoundOvertime)
             return;
-        transform.position += transform.forward * PlayerSpeed * Time.deltaTime;
+
+        double now = ReceptorClock.Receptor;
+        if (NextTurn < Turns.Count && now >= Turns[NextTurn].time)
+        {
+            if (TurnArmed)
+                ExecuteTurn(now);
+            else
+                DetachFromTrack();
+        }
+
+        if (Detached)
+        {
+            if (!TryGetComponent<Rigidbody>(out var body) || body.isKinematic)
+                transform.position += transform.forward * PlayerSpeed * Time.deltaTime;
+        }
+        else
+        {
+            Vector3 pathPosition = TrackPath.GetPosition(now);
+            Vector3 heading = TrackPath.GetHeading(now);
+            Vector3 right = Vector3.Cross(Vector3.up, heading).normalized;
+            Vector3 trackPosition = pathPosition + right * lateralOffset;
+            transform.position = new Vector3(trackPosition.x, transform.position.y, trackPosition.z);
+        }
     }
 
     void OnEnable()
@@ -85,15 +109,53 @@ public class PlayerController : MonoBehaviour
         subscribedInput = null;
     }
 
+    public void SetPath(TrackPath trackPath, List<(double time, InputType direction)> turnList)
+    {
+        TrackPath = trackPath;
+        Turns = turnList;
+        NextTurn = 0;
+        TurnArmed = false;
+        Detached = false;
+    }
+
+    public void ArmTurn(double now)
+    {
+        if (NextTurn >= Turns.Count)
+            return;
+        TurnArmed = true;
+        if (now >= Turns[NextTurn].time)
+            ExecuteTurn(now);
+    }
+
+    public void TurnOffRails(InputType direction)
+    {
+        DetachFromTrack();
+        TurnArmed = false;
+        NextTurn++;
+        transform.Rotate(0f, direction == InputType.Right ? 90f : -90f, 0f);
+    }
+
+    private void DetachFromTrack()
+    {
+        Detached = true;
+        if (TryGetComponent<Rigidbody>(out var body))
+        {
+            body.isKinematic = false;
+            body.linearVelocity = transform.forward * PlayerSpeed;
+        }
+    }
+
     private void HandleInput(InputType inputType)
     {
         switch (inputType)
         {
             case InputType.Right:
-                MoveRight();
+                if (!TurnWindowOpen)
+                    MoveRight();
                 break;
             case InputType.Left:
-                MoveLeft();
+                if (!TurnWindowOpen)
+                    MoveLeft();
                 break;
             case InputType.Jump:
                 Jump();
@@ -108,15 +170,20 @@ public class PlayerController : MonoBehaviour
     {
         LaneTween?.Kill();
         JumpTween?.Kill();
+        TurnTween?.Kill();
     }
 
-    public void RestoreCheckpoint(Transform spawn, int lane)
+    public void RestoreCheckpoint(Transform spawn, int lane, double time)
     {
         LaneTween?.Kill();
         JumpTween?.Kill();
         CurrentLane = lane;
-        CenterX = spawn.position.x - (lane - 1) * LaneWidth;
+        lateralOffset = (lane - 1) * LaneWidth;
         GroundY = spawn.position.y;
+        int turnIndex = Turns.FindIndex(t => t.time > time);
+        NextTurn = turnIndex >= 0 ? turnIndex : Turns.Count;
+        TurnArmed = false;
+        Detached = false;
         transform.SetPositionAndRotation(spawn.position, spawn.rotation);
         if (TryGetComponent<Rigidbody>(out var body))
         {
@@ -124,16 +191,28 @@ public class PlayerController : MonoBehaviour
             body.rotation = spawn.rotation;
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
+            body.isKinematic = true;
         }
         Physics.SyncTransforms();
     }
-    
-    public void Turn(InputType input)
+
+    private void ExecuteTurn(double now)
     {
-        int direction = (input == InputType.Right) ? 1 : -1;
-        TargetYaw += 90f * direction;
+        TurnArmed = false;
+        Detached = false;
+        NextTurn++;
+        Vector3 pathPosition = TrackPath.GetPosition(now);
+        transform.position = new Vector3(pathPosition.x, transform.position.y, pathPosition.z);
+        if (TryGetComponent<Rigidbody>(out var body))
+        {
+            body.linearVelocity = Vector3.zero;
+            body.isKinematic = false;
+        }
+
         TurnTween?.Kill();
-        TurnTween = transform.DORotate(new Vector3(0f, TargetYaw, 0f), TurnDuration).SetEase(Ease.OutQuad);
+        TurnTween = transform.DORotateQuaternion(Quaternion.LookRotation(TrackPath.GetHeading(now)), TurnDuration).SetEase(Ease.OutQuad);
+        LaneTween?.Kill();
+        lateralOffset = 0f;
         CurrentLane = 1;
     }
 
@@ -141,40 +220,40 @@ public class PlayerController : MonoBehaviour
     {
         if (JumpTween != null && JumpTween.IsActive() && JumpTween.IsPlaying())
             return;
-        
+
         float jumpDuration = LevelTools != null && LevelTools.ChartLoader != null
             ? LevelTools.JumpLengthBeats * (60f / LevelTools.ChartLoader.Bpm) : fallbackJumpDuration;
 
         JumpTween?.Kill();
-        transform.position = new Vector3(transform.position.x, GroundY, transform.position.z);
-        JumpTween = transform.DOMoveY(GroundY + JumpHeight, jumpDuration / 2f).SetEase(Ease.OutQuad).SetLoops(2, LoopType.Yoyo);
+        JumpTween = transform.DOMoveY(GroundY + JumpHeight, jumpDuration / 2f)
+            .SetEase(Ease.OutQuad).SetLoops(2, LoopType.Yoyo);
     }
 
     private void Roll()
     {
-        
     }
 
     private void ChangeLane(int direction)
     {
         if (LaneTween != null && LaneTween.IsActive() && LaneTween.IsPlaying())
             return;
-        
-        int target = Mathf.Clamp(CurrentLane + direction, 0, 4); // increased lanes from 3 to 5 so player can "fall off" of track
-        if (target == CurrentLane) 
+
+        int target = Mathf.Clamp(CurrentLane + direction, 0, 4);
+        if (target == CurrentLane)
             return;
         CurrentLane = target;
 
-        float targetX = CenterX + (CurrentLane - 1) * LaneWidth;
         LaneTween?.Kill();
-        LaneTween = transform.DOMoveX(targetX, LaneChangeDuration).SetEase(Ease.OutQuad);
+        float targetOffset = (CurrentLane - 1) * LaneWidth;
+        LaneTween = DOTween.To(() => lateralOffset, value => lateralOffset = value,
+            targetOffset, LaneChangeDuration).SetEase(Ease.OutQuad);
     }
 
     private void MoveRight()
     {
         ChangeLane(1);
     }
-    
+
     private void MoveLeft()
     {
         ChangeLane(-1);
