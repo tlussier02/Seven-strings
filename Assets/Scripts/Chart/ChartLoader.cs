@@ -44,6 +44,7 @@ public class ChartLoader : MonoBehaviour
     public TextAsset ChartFile; // should ChartLoader hold the chart or should all references be passed to RhythmController
     public float Bpm { get; private set; }
     public List<double> Checkpoints { get; private set; }
+    public List<QteRegion> QteRegions { get; private set; }
     public double MinSubBeat = 0.25;
 
     public List<NoteData> LoadChart()
@@ -53,6 +54,7 @@ public class ChartLoader : MonoBehaviour
         Chart chart = beatMapJson.charts[0]; // assuming there is only one chart per song
         Bpm = float.Parse(beatMapJson.bpm, System.Globalization.CultureInfo.InvariantCulture);
         Checkpoints = new List<double>();
+        QteRegions = new List<QteRegion>();
     
         foreach (Note note in chart.notes)
         {
@@ -101,8 +103,8 @@ public class ChartLoader : MonoBehaviour
                 // QTE
                 else if (endNote.songPos - startNote.songPos >= 5000)
                 {
+                    QteRegions.Add(new QteRegion { StartTime = noteData.Time, EndTime = endNote.songPos / 1000.0 });
                     noteData.Input = InputType.QTE;
-                    noteData.EndTime = endNote.songPos / 1000.0;
                 }
             }
             
@@ -117,6 +119,21 @@ public class ChartLoader : MonoBehaviour
         
         notes.Sort((x, y) => x.Time.CompareTo(y.Time));
         
+        // QTE
+        for (int i = 0; i < notes.Count; i++)
+        {
+            NoteData n = notes[i];
+            if (n.Input != InputType.Jump || n.Lane != 1) continue;
+            foreach (QteRegion r in QteRegions)
+                if (n.Time >= r.StartTime && n.Time <= r.EndTime)
+                {
+                    n.Input = InputType.QTE;
+                    notes[i] = n;
+                    break;
+                }
+        }
+
+        // checkpoint
         for (int i = 0; i < notes.Count - 1; i++)
         {
             NoteData a = notes[i];

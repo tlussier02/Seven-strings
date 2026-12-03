@@ -84,6 +84,9 @@ public class LevelTools : MonoBehaviour
         {
             if (note.IsCheckpoint)
                 continue;
+
+            if (note.Input == InputType.QTE)
+                continue;
             
             float length = (float)((note.EndTime - note.Time) * Player.PlayerSpeed);
             float distance = (float)(note.Time * Player.PlayerSpeed);
