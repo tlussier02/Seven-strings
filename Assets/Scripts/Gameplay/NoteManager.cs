@@ -32,6 +32,15 @@ public class NoteManager : MonoBehaviour
     // can outlive the note's judgement window (the player keeps holding past EndTime).
     private readonly List<NoteData> Sustains = new List<NoteData>();
     
+    private void Awake()
+    {
+        if (PlayerController == null)
+            PlayerController = FindAnyObjectByType<PlayerController>();
+
+        if (PlayerController == null)
+            Debug.LogError("NoteManager requires a PlayerController.", this);
+    }
+    
     public void SetNotes(List<NoteData> chartNotes)
     {
         Notes = chartNotes.FindAll(note => !note.IsCheckpoint);
