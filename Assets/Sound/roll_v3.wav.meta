@@ -1,9 +1,5 @@
 fileFormatVersion: 2
-<<<<<<<< HEAD:Assets/Sound/UPDATED_stem0 2.wav.meta
-guid: 5c26153741d6f445b8f5ed664106c37e
-========
 guid: 66c897784f85c45af8a2d07f99ab4bfd
->>>>>>>> 2e5e7a8 (working product of playtest level with roll, lane-cahnge, and chording ad-libs):Assets/Sound/roll_v3.wav.meta
 AudioImporter:
   externalObjects: {}
   serializedVersion: 8
